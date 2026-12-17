@@ -148,9 +148,14 @@ each address:
 
 ```
 ycash-cli z_importpqkey "2:<96 hex digits>"     # FN-DSA-512 or SLH-DSA key seed
-ycash-cli z_importkey "secret-extended-key-main1…"   # Sapling
+ycash-cli z_importkey "secret-extended-key-main1…"   # Sapling (ycashd only)
 ycash-cli importprivkey "K…"                     # transparent
 ```
+
+`z_importpqkey` and `importprivkey` work in both. `z_importkey` is `ycashd`'s alone: `yewd`
+does not import a single Sapling key (it spends the Sapling account of its own recovery
+phrase only). A Sapling address of the sheet is spent with `ycashd`, or with a `yewd` restored
+from the sheet's recovery phrase (`-mnemonicfile`), which holds every address of an HD sheet.
 
 `z_importpqkey` answers with the key's address: check that it is the address printed on the
 sheet (the same seed under the other scheme is another key with another address). Then send
@@ -160,7 +165,7 @@ from the address, for example with `z_sendmany "<address>" '[{"address": "…", 
 restore and enter the 24 words, with no passphrase. YEW derives the same keys in the same
 order: the sheet's first FN-DSA-512 address is YEW's first post-quantum address, and so on.
 YEW does not import a single post-quantum key seed, so a `--nohd` or vanity address is spent
-with `ycashd` or `yewd`.
+with `ycashd` or `yewd` (a Sapling one with `ycashd`).
 
 **Ycash Yellowback (YED)**: an FN-DSA-512 key also has a YED address (`ybf…`), printed under
 its address. It is the same key; the same secret spends both.
