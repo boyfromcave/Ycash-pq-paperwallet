@@ -19,6 +19,11 @@ rebuilt from this repository and compared byte for byte with the published SHA-2
   compiles it with one pinned clang, the WebAssembly project's wasi-sdk 35.0 (LLVM 23.1.6),
   which `scripts/fetch-wasm-clang.sh` downloads into `.toolchain/` and checks against a
   SHA-256 written in the script. The machine's own clang is not used for the page.
+- **The host name of the page's build**: cargo hashes the compiler's version text, which names
+  the machine it runs on, into every symbol name, so a module built on macOS and one built on
+  Linux were ordered differently although neither holds host code. For the page's build,
+  `scripts/rustc-one-host.sh` stands in front of the compiler and answers the version question
+  with one host name everywhere; every other call goes to the real compiler unchanged.
 - **The page**: `scripts/assemble-page.py` embeds the compiled module and the script into the
   template and writes the script's SHA-256 into the page's Content-Security-Policy. No
   minifier, no bundler, no JavaScript dependency.
