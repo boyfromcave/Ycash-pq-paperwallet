@@ -5,3 +5,4 @@
 *.pdf
 /paper-*.html
 /paper-*.json
+/.toolchain/

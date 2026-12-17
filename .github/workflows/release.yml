@@ -3,13 +3,18 @@
 #
 # It builds the command-line tool (Linux x86_64, macOS arm64) and the offline page with
 # scripts/build-release.sh, builds each a second time from a second checkout at another path
-# and fails unless the two builds are the same bytes, then opens a DRAFT release with the
-# files and their SHA-256 sums. Publishing the draft is a person's decision.
+# and fails unless the two builds are the same bytes, fails unless the offline page is the same
+# bytes from the Linux and the macOS machine, then opens a DRAFT release with the files and
+# their SHA-256 sums. Publishing the draft is a person's decision.
+#
+# Started by hand (workflow_dispatch) it is a rehearsal: the builds and both comparisons, no
+# release.
 name: release
 
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  workflow_dispatch:
 
 permissions: {}
 
@@ -37,13 +42,11 @@ jobs:
           persist-credentials: false
           path: elsewhere/b
       - name: the tag is the version in Cargo.toml
+        if: github.ref_type == 'tag'
         working-directory: a
         run: |
           version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
           [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME, Cargo.toml $version"; exit 1; }
-      - name: clang with the wasm32 backend (macOS)
-        if: runner.os == 'macOS'
-        run: brew install llvm
       - name: Rust toolchain (rust-toolchain.toml)
         working-directory: a
         run: rustup toolchain install && rustup show active-toolchain
@@ -66,9 +69,24 @@ jobs:
           path: a/dist/
           if-no-files-found: error
 
+  page:
+    name: the offline page is the same bytes from both machines
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: artifacts
+      - run: |
+          sha256sum artifacts/dist-*/ycash-pq-paperwallet.html
+          cmp artifacts/dist-ubuntu-24.04/ycash-pq-paperwallet.html artifacts/dist-macos-26/ycash-pq-paperwallet.html
+
   draft:
     name: draft release
-    needs: build
+    if: github.ref_type == 'tag'
+    needs: [build, page]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -86,9 +104,7 @@ jobs:
           cp artifacts/dist-ubuntu-24.04/ycash-pq-paperwallet-* out/
           cp artifacts/dist-macos-26/ycash-pq-paperwallet-* out/
           cp artifacts/dist-ubuntu-24.04/ycash-pq-paperwallet.html out/
-          if ! cmp out/ycash-pq-paperwallet.html artifacts/dist-macos-26/ycash-pq-paperwallet.html; then
-            echo "::warning::the offline page differs between the Linux and the macOS build (different C compilers); the Linux build is the release file"
-          fi
+          cmp out/ycash-pq-paperwallet.html artifacts/dist-macos-26/ycash-pq-paperwallet.html
           (cd out && sha256sum * > SHA256SUMS && cat SHA256SUMS)
       - name: open the draft
         env:

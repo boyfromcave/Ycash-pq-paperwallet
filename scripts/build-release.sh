@@ -9,6 +9,8 @@
 # The same commit, the same toolchain (rust-toolchain.toml), the same C compiler and the same
 # operating system image give the same bytes, wherever the checkout lives: absolute paths are
 # mapped away, the target directory is the repository's own, and nothing reads the clock.
+# The offline page is the same bytes on every operating system: its C is compiled by one pinned
+# clang (scripts/fetch-wasm-clang.sh), never by the machine's own.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$here"
@@ -32,6 +34,10 @@ export CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="--cfg getrandom_backend=\"
 rm -rf dist && mkdir -p dist
 cargo build --locked --release -p ycash-pq-paperwallet --target "$host"
 cp "target/$host/release/ycash-pq-paperwallet" "dist/ycash-pq-paperwallet-$host"
-scripts/build-web.sh
+wasm_clang="$(scripts/fetch-wasm-clang.sh)"
+# The pinned clang ships a WASI C library; the page's target has none and the crates bring the
+# few headers they need, so the compiler is pointed away from its own.
+CFLAGS_wasm32_unknown_unknown="$CFLAGS --sysroot=/nonexistent" \
+  CC_wasm32_unknown_unknown="$wasm_clang/bin/clang" AR_wasm32_unknown_unknown="$wasm_clang/bin/llvm-ar" scripts/build-web.sh
 node scripts/test-web.mjs dist/ycash-pq-paperwallet.html
 (cd dist && { shasum -a 256 ycash-pq-paperwallet-* ycash-pq-paperwallet.html 2>/dev/null || sha256sum ycash-pq-paperwallet-* ycash-pq-paperwallet.html; } | tee SHA256SUMS)
