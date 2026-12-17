@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+  Ycash post-quantum paper wallet: the offline page.
+  Copyright (c) 2026 The Ycash developers. MIT licence (see LICENSE in the repository).
+
+  One file, nothing loaded: the generator is the WebAssembly module embedded below, and the
+  Content-Security-Policy of this page forbids every network request and every script but the
+  one below (named by its hash). Save the file, check its SHA-256 against the release notes,
+  disconnect, then open it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{SCRIPT_HASH}}' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ycash post-quantum paper wallet</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1c1b19;--muted:#5d5a54;--line:#cfcbc2;--panel:#fff;--accent:#8a5a00;--warn:#a12626;--ok:#1d6b3a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171a;--fg:#ecebe7;--muted:#a5a29b;--line:#3a3a40;--panel:#202024;--accent:#e0b04a;--warn:#ff8a80;--ok:#7bd49a}}
+:root[data-theme="dark"]{--bg:#17171a;--fg:#ecebe7;--muted:#a5a29b;--line:#3a3a40;--panel:#202024;--accent:#e0b04a;--warn:#ff8a80;--ok:#7bd49a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px}
+.status{font-size:13px;margin:0 0 4px}
+.status.ok{color:var(--ok)}.status.warn{color:var(--warn);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px}
+label{display:block;font-size:13px;color:var(--muted)}
+input[type=number],select,input[type=text],textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+textarea{min-height:64px;font:13px ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:inherit;font-weight:600;padding:8px 16px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--panel);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:var(--ok)}
+.small{font-size:12px;color:var(--muted)}
+#error{color:var(--warn);font-weight:600}
+#out{overflow-x:auto}
+@media print{body{background:#fff}.noprint{display:none!important}main{max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<main>
+<div class="noprint">
+  <h1>Ycash post-quantum paper wallet</h1>
+  <p class="lead">Makes addresses and their keys in this page, offline. Version {{VERSION}}.</p>
+
+  <div class="panel">
+    <p class="status" id="st-module">Checking the generator…</p>
+    <p class="status" id="st-online"></p>
+    <p class="small">For real funds: save this file, disconnect the computer from every network, open the file, print, then close the page. Post-quantum addresses are for PQREADY networks (ycashd 6.25 or later, once the upgrade is active); no activation height is set on mainnet yet.</p>
+  </div>
+
+  <div class="panel">
+    <div class="grid">
+      <div><label for="network">Network</label>
+        <select id="network"><option value="main">mainnet</option><option value="test">testnet</option><option value="regtest">regtest</option></select></div>
+      <div><label for="falcon">FN-DSA-512 (Falcon) addresses, sqf…</label><input id="falcon" type="number" min="0" max="1000" value="1"></div>
+      <div><label for="slh">SLH-DSA addresses, sqs…</label><input id="slh" type="number" min="0" max="1000" value="0"></div>
+      <div><label for="sapling">Sapling addresses, ys1… (not post-quantum)</label><input id="sapling" type="number" min="0" max="1000" value="0"></div>
+      <div><label for="transparent">Transparent addresses, s1… (not post-quantum)</label><input id="transparent" type="number" min="0" max="1000" value="0"></div>
+      <div><label for="mode">Keys</label>
+        <select id="mode"><option value="hd">One recovery phrase for the sheet</option><option value="nohd">A separate secret per address</option></select></div>
+    </div>
+    <div style="margin-top:12px">
+      <label for="entropy">Additional entropy: type anything, move the mouse over the page. It is mixed with the browser's random numbers.</label>
+      <input id="entropy" type="text" autocomplete="off" spellcheck="false">
+      <div class="meter"><i id="meter"></i></div>
+    </div>
+    <details style="margin-top:12px">
+      <summary class="small">Print the sheet of a recovery phrase I already have</summary>
+      <label for="phrase">Recovery phrase (12 to 24 words). Leave empty to make a new one.</label>
+      <textarea id="phrase" autocomplete="off" spellcheck="false"></textarea>
+    </details>
+    <div class="row">
+      <button id="go" disabled>Generate</button>
+      <button id="print" class="ghost" disabled>Print</button>
+      <button id="showjson" class="ghost" disabled>Show as JSON</button>
+      <button id="reset" class="ghost" disabled>Clear</button>
+      <span id="error"></span>
+    </div>
+  </div>
+  <textarea id="json" class="noprint" readonly hidden></textarea>
+</div>
+<style id="papercss"></style>
+<div id="out"></div>
+</main>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+/target/
+/dist/
+.handoff.md
+.DS_Store
+*.pdf
+/paper-*.html
+/paper-*.json

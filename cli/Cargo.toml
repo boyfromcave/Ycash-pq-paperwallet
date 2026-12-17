@@ -1,0 +1,17 @@
+[package]
+name = "ycash-pq-paperwallet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Offline paper wallet generator for Ycash post-quantum addresses (FN-DSA-512 sqf…, SLH-DSA sqs…), with Sapling and transparent addresses"
+
+[[bin]]
+name = "ycash-pq-paperwallet"
+path = "src/main.rs"
+
+# No argument-parsing crate and no other dependency: the fewer crates an offline key generator
+# links, the less there is to audit.
+[dependencies]
+ycash-pq-paperlib = { path = "../lib" }

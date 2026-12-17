@@ -1,0 +1,7 @@
+# The offline web build (wasm32-unknown-unknown) is handed its randomness by the page and imports
+# nothing: both `getrandom` lines in the graph get the `custom` backend, which web/src/lib.rs
+# defines over the request's own random bytes (never a JavaScript import). 0.2 takes it by cargo
+# feature (web/Cargo.toml); 0.3 takes it by this cfg flag, by design
+# (https://docs.rs/getrandom/0.3/#custom-backend).
+[target.wasm32-unknown-unknown]
+rustflags = ["--cfg", "getrandom_backend=\"custom\""]

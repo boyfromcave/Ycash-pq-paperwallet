@@ -1,0 +1,30 @@
+{
+  "_comment": "Known-answer test of the whole generator: this request (fixed, public entropy: never a wallet) must give this recovery phrase, these addresses and these secrets, natively (web/src/lib.rs, lib/tests/kat.rs) and in the compiled WebAssembly module (scripts/test-web.mjs).",
+  "addresses": [
+    "sqf3CTs75BD1DDQ2QVkEFwZfPPAdc9kwLcc39TkbHKRttm2Y5GJFG",
+    "sqf4DFDTMwG6XwxDHSsVhDMBDDXAu9fQfJDiEuKtjnMkzDKopVgdm",
+    "sqs4EgX29BJZRAZhtAqLDT1UwkVxDLj1hPN172nuYnU6XWGzpeZ4E",
+    "sqs3bK9UgRi29Qcgx2oAhRA2Hi4Zmy1ZohG7o7eNuJHpFcQgW7RD4",
+    "ys1za2my5qqgkzj0eu2hhs0gxg57v8cyzj7thccj0sjtfpe64skg6krrpm6k2edhf39u86e6s0rmdr",
+    "s1bH24kjL6EvK3N3vqhqE3uy99b5Z7zc8ee"
+  ],
+  "private_keys": [
+    "2:50bc65b7e139b1a93ec2f5676447031677bc816b635fa936af55ef2fa4b31d92c8d1e9dca312fa2c33979cadb1889318",
+    "2:1e0877b8cf23e224cacee685850c2d6a959b193b5e2506a9287575441e8a6b3e3638c7fa0f281add5f1d0ba8de312f5c",
+    "1:af375d73d85aa52ca2c23a636fac2aeb3b8d3450b2d6ecf2d6eaf6658e4b6f7450b50a556eaf08be202a8845d5ea6655",
+    "1:5e4c3824336fd99385b2ede82524f0b1a1214c10b5c2d8280352820808f9a46eb5e943dfa369c21fac83ad562bb9e664",
+    "secret-extended-key-main1qd2dgttcqqqqpqqnqmd03acqawjhpww7d8lkut6n2j7ejdj5cttzugrzlpkm4e4ap7twfju45lrztr966x8x5qxzf33fehffjm9s63j6xeaealzgn63q6mlawvc3d463gc5au3lfzljk502qmq94eyd5wnjwtlqy9tl304c2rysfrc7k8wwpe2udlkdpmqkenmp4jrnvgeer5aw6y4afewhrf9g3lq77kw4hrdl0ne4j93ugtya7v0y54vl54w00xa3w4qj94en29vqgdv06l",
+    "KwRQjCq5pqezGr53UsmfmHxHBKHuf5CpbkNxTuMSd7u8fSBxLzyD"
+  ],
+  "recovery_phrase": "duck luggage gossip donate midnight frame debate melody remember chief hedgehog riot search insane hello machine enter taxi struggle ask jump victory effort load",
+  "request": {
+    "falcon": 2,
+    "hd": true,
+    "network": "main",
+    "sapling": 1,
+    "slh": 2,
+    "system_entropy": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "transparent": 1,
+    "user_entropy": "known answer test: not a wallet"
+  }
+}

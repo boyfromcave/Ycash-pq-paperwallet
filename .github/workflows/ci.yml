@@ -1,0 +1,52 @@
+# One lean tier: format, lint, test, the offline checks and the offline page.
+#
+# Pushes run it on the integration branch only; a pull request runs it once through its
+# pull_request event, and a newer push to a pull request cancels the older run. Changes to
+# documentation alone do not run it.
+name: ci
+
+on:
+  push:
+    branches: [upgrade/vault]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  build-test:
+    name: build, test, clippy, offline page
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install && rustup show active-toolchain
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # The unit tests, the known-answer vectors, and the isolation test (which reports whether
+      # this runner lets a process leave the network, and fails if an isolated process connects).
+      - run: cargo test --workspace --locked
+      # No network crate in either dependency graph, no network API in the sources.
+      - run: scripts/check-offline.sh
+      # The offline page: built, then checked as a file (its policy, no imports in the module,
+      # the known-answer vector inside the compiled module).
+      - run: scripts/build-web.sh
+      - run: node scripts/test-web.mjs
+      # The command-line tool end to end: every format, and a sheet rebuilt from its phrase.
+      - run: scripts/test-cli.sh

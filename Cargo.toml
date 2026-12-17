@@ -1,0 +1,37 @@
+# Ycash post-quantum paper wallet: the generator library, the command-line tool and the
+# offline web page (one self-contained HTML file with the generator compiled to WebAssembly).
+[workspace]
+resolver = "2"
+members = ["lib", "cli", "web"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/boyfromcave/Ycash-pq-paperwallet"
+rust-version = "1.92"
+
+# Every key, derivation and address encoding comes from YEW's key layer (`yew-core` without its
+# default `wallet` feature: no network, store or prover code), pinned by git rev. Nothing
+# cryptographic is implemented in this repository.
+[workspace.dependencies]
+yew-core = { git = "https://github.com/boyfromcave/yew.git", rev = "fbf126853abcbdce11b637a8f39d09415d9e2850", default-features = false }
+serde_json = "=1.0.151"
+
+# Reproducible release builds (docs/reproducible-builds.md): one codegen unit, no incremental
+# state, no debug info, symbols stripped, aborts instead of unwinding tables.
+[profile.release]
+opt-level = 2
+lto = true
+codegen-units = 1
+strip = true
+debug = false
+incremental = false
+panic = "abort"
+
+# The key generation (Falcon's lattice sampling, SLH-DSA's hash trees) is slow unoptimised; keep
+# the dependencies optimised in dev and test builds too.
+[profile.dev.package."*"]
+opt-level = 2
+debug-assertions = false
+overflow-checks = false

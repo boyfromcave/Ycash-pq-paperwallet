@@ -1,0 +1,24 @@
+[package]
+name = "ycash-pq-paperwallet-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "The offline web page of the Ycash post-quantum paper wallet: the generator as a WebAssembly module that imports nothing"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ycash-pq-paperlib = { path = "../lib" }
+yew-core = { workspace = true }
+serde_json = { workspace = true }
+
+# The module is handed its randomness by the page and must import nothing, so neither
+# `getrandom` line gets a JavaScript backend: both get the `custom` one, defined in src/lib.rs
+# (0.2 by this feature, 0.3 by the cfg flag in .cargo/config.toml). 0.2 is refused; 0.3 is
+# served from the random bytes of the request.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.2", features = ["custom"] }
+getrandom_03 = { package = "getrandom", version = "0.3" }
