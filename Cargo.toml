@@ -15,7 +15,7 @@ rust-version = "1.92"
 # default `wallet` feature: no network, store or prover code), pinned by git rev. Nothing
 # cryptographic is implemented in this repository.
 [workspace.dependencies]
-yew-core = { git = "https://github.com/boyfromcave/yew.git", rev = "fbf126853abcbdce11b637a8f39d09415d9e2850", default-features = false }
+yew-core = { git = "https://github.com/boyfromcave/yew.git", rev = "16ee998ee0b73893ef1258b3a7c039c1bf5c734b", default-features = false }
 serde_json = "=1.0.151"
 
 # Reproducible release builds (docs/reproducible-builds.md): one codegen unit, no incremental

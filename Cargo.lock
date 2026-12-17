@@ -1442,7 +1442,7 @@ dependencies = [
 [[package]]
 name = "yew-core"
 version = "0.1.0"
-source = "git+https://github.com/boyfromcave/yew.git?rev=fbf126853abcbdce11b637a8f39d09415d9e2850#fbf126853abcbdce11b637a8f39d09415d9e2850"
+source = "git+https://github.com/boyfromcave/yew.git?rev=16ee998ee0b73893ef1258b3a7c039c1bf5c734b#16ee998ee0b73893ef1258b3a7c039c1bf5c734b"
 dependencies = [
  "bip39",
  "bs58",
