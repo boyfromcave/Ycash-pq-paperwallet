@@ -14,6 +14,13 @@ It makes the two kinds of Ycash post-quantum address:
 and, for completeness, Sapling (`ys1…`) and transparent (`s1…`) addresses, which are not
 post-quantum.
 
+**Which one?** FN-DSA-512 for everyday use (small, fast to sign); SLH-DSA for long-term cold
+storage (hash functions only, a final NIST standard). Neither has a practical signature limit,
+so their keys can live on paper. The third Ycash scheme, Bonsai (`sqb…`), is not offered: a
+Bonsai key has a fixed signature budget that its wallet counts before each signature, and paper
+cannot keep that count.
+The comparison and the reasons: [docs/address-schemes.md](docs/address-schemes.md).
+
 > **Post-quantum addresses are for PQREADY networks**: `ycashd` 6.25 or later, once the upgrade
 > is active. **No activation height is set on mainnet yet.** Until it activates there, mainnet
 > nodes do not accept payments to a `sqf…` or `sqs…` address. Use testnet or regtest to try
